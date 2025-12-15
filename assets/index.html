@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <title>AI Stylist</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://emoji-css.afeld.me/emoji.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .blue-text {
+            color: #6bb6ff !important;
+        }
+
+        .full-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+
+        body.bg-skin .full-bg { background-image: url('skn2.png'); }
+        body.bg-under .full-bg { background-image: url('tun3.jpg'); }
+        body.bg-hair .full-bg { background-image: url('hair1.jpg'); }
+        body.bg-eye .full-bg { background-image: url('eye1.jpg'); }
+        body.bg-final .full-bg { background-image: url('fin1.jpg'); }
+
+        .page-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+
+        body.bg-skin .page-bg { background-image: url('skn2.png'); }
+        body.bg-under .page-bg { background-image: url('tun3.jpg'); }
+        body.bg-hair .page-bg { background-image: url('hair1.jpg'); }
+        body.bg-eye .page-bg { background-image: url('eye1.jpg'); }
+        body.bg-final .page-bg { background-image: url('fin1.jpg'); }
+        body.bg-season .page-bg { background-image: url('winter.png'); }
+        body.bg-body .page-bg { background-image: url('body.jpg'); }
+        body.bg-torso .page-bg { background-image: url('torso.jpg'); }
+
+        .slideshow {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .slideshow img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            animation: fade 16s infinite;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .slideshow img:nth-child(1) { animation-delay: 0s; }
+        .slideshow img:nth-child(2) { animation-delay: 4s; }
+        .slideshow img:nth-child(3) { animation-delay: 8s; }
+        .slideshow img:nth-child(4) { animation-delay: 12s; }
+
+        @keyframes fade {
+            0%, 60%, 100% { opacity: 0; }
+            10%, 40% { opacity: 1; }
+        }
+
+        body.bg-start .slideshow { display: block !important; }
+        body:not(.bg-start) .slideshow { display: none !important; }
+
+        .screen {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            padding: 0;
+            backdrop-filter: brightness(0.60);
+            box-sizing: border-box;
+        }
+
+        .active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 0;
+        }
+
+        #start.active {
+            justify-content: center !important;
+        }
+
+        .options-row {
+           display: flex;
+           gap: 40px;
+           justify-content: center;
+           flex-wrap: wrap;
+           margin-top: 3px;
+        }
+
+        .option {
+             cursor: pointer;
+            text-align: center;
+    font-family: 'Amatic SC', cursive;
+    font-size: 25px;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border: 3px solid transparent;
+    border-radius: 6px;
+    transition: all 0.3s;
+    margin: 0 5px;
+        }
+
+        .option img {
+            width: 50px;
+            height: 50px;                             
+            border-radius: 6px;
+            object-fit: cover;
+            border: 5px solid transparent;
+            transition: 0.3s;
+        }
+
+        .option:hover img {
+            border: 7px solid #21256e;
+        }
+
+        .option > div {
+            margin-top: 5px;
+            font-size: 20x;
+            line-height: 1.2;
+        }
+
+        .btn {
+            padding: 15px 15px;
+            background: #282aa0;
+            border: none;
+            border-radius: 22px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: 'Amatic SC', cursive !important;
+            font-size: 30px;
+        }
+
+        .english-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .amiri-text {
+            font-family: 'Amiri', serif !important;
+            font-size: 26px !important;
+            line-height: 1.6;
+            color: white;
+            text-shadow: 0 0 8px #2e2687;
+        }
+
+        h2 {
+            font-size: 45px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgb(59, 91, 165);
+            letter-spacing: 1px;
+        }
+
+        .error-text {
+            color: #ff6b6b;
+            font-size: 20px;
+            margin-top: 10px;
+        }
+
+        .final-image {
+            width: 45%;
+            max-width: 166px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #outfitText {
+            font-size: 12px !important;
+            line-height: 1.6;
+            text-align: left;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+    </style>
+    
+</head>
+
+<body class="bg-start">
+    <div class="full-bg"></div>
+
+    <div class="slideshow">
+        <img src="pic11.jpg">
+        <img src="pic22.jpg">
+        <img src="pic30.png">
+        <img src="pic4.jpg">
+    </div>
+
+    <div class="page-bg"></div>
+
+    <div id="start" class="screen active">
+        <h1 class="english-title"><i class="em em-sparkles"></i> AI Personal Stylist <i class="em em-sparkles"></i></h1>
+        <p class="amiri-text">Discover your outfit</p>
+        <button class="btn" onclick="goTo('bodyProportion')">Start Styling</button>
+    </div>
+
+    <!-- Torso Length -->
+    <div id="torsoLength" class="screen">
+        <h2>Torso Length:</h2>
+        <div class="options-row">
+            <div class="option" style="font-size:40px;" onclick="selectFeature('torso','Short'); goTo('bodyProportion')">Short</div>
+            <div class="option" style="font-size:40px;" onclick="selectFeature('torso','Balanced'); goTo('bodyProportion')">Balanced</div>
+            <div class="option" style="font-size:40px;" onclick="selectFeature('torso','Long'); goTo('bodyProportion')">Long</div>
+        </div>
+        <button class="btn" onclick="goTo('bodyProportion')">Return</button>
+    </div>
+
+    <!-- Body Proportion -->
+    <div id="bodyProportion" class="screen">
+        <h2>Body Proportion:</h2>
+        <div class="options-row">
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Rectangle'); goTo('season')">Rectangle</div>
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Triangle'); goTo('season')">Triangle</div>
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Inverted Triangle'); goTo('season')">Inverted Triangle</div>
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Hourglass'); goTo('season')">Hourglass</div>
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Oval'); goTo('season')">Oval</div>
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Trapezoid'); goTo('season')">Trapezoid</div>
+            <div class="option" style="font-size:36px;" onclick="selectFeature('proportion','Apple'); goTo('season')">Apple</div>
+        </div>
+        <button class="btn" onclick="goTo('start')">Return</button>
+    </div>
+
+    <!-- Season Preference -->
+    <div id="season" class="screen">
+        <h2>Season Preference:</h2>
+        <div class="options-row">
+            <div class="option" style="font-size:44px;" onclick="selectFeature('season','Winter'); goTo('skinTone')">Winter</div>
+            <div class="option" style="font-size:44px;" onclick="selectFeature('season','Summer'); goTo('skinTone')">Summer</div>
+        </div>
+        <button class="btn" onclick="goTo('torsoLength')">Return</button>
+    </div>
+
+    <!-- Skin Tone -->
+    <div id="skinTone" class="screen">
+        <h2>Skin Color :</h2>
+        <div class="options-row">
+            <div class="option" onclick="selectFeature('skinTone','Very Fair'); goTo('underTone')">
+                <img src="very fair.png"><div>Very Fair</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Fair'); goTo('underTone')">
+                <img src="fair.png"><div>Fair</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Light'); goTo('underTone')">
+                <img src="light.png"><div>Light</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Medium'); goTo('underTone')">
+                <img src="meduim.png"><div>Medium</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Olive'); goTo('underTone')">
+                <img src="olive.png"><div>Olive</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Tan'); goTo('underTone')">
+                <img src="tan.png"><div>Tan</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Brown'); goTo('underTone')">
+                <img src="brown.png"><div>Brown</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Deep'); goTo('underTone')">
+                <img src="deep.png"><div>Deep</div>
+            </div>
+            <div class="option" onclick="selectFeature('skinTone','Very Dark'); goTo('underTone')">
+                <img src="very dark.png"><div>Very Dark</div>
+            </div>
+        </div>
+        <button class="btn" onclick="goTo('start')">Return</button>
+    </div>
+
+    <!-- UnderTone -->
+    <div id="underTone" class="screen">
+        <h2>Choose UnderTone :</h2>
+        <div class="options-row">
+            <div class="option" onclick="selectFeature('underTone','Warm'); goTo('hairColor')">
+                <img src="warm - Copy.png"><div>Warm</div>
+            </div>
+            <div class="option" onclick="selectFeature('underTone','Cool'); goTo('hairColor')">
+                <img src="cool.png"><div>Cool</div>
+            </div>
+            <div class="option" onclick="selectFeature('underTone','Neutral'); goTo('hairColor')">
+                <img src="neurtal.png"><div>Neutral</div>
+            </div>
+        </div>
+        <button class="btn" onclick="goTo('skinTone')">Return</button>
+    </div>
+
+    <!-- Hair Color -->
+    <div id="hairColor" class="screen">
+        <h2>Hair Color :</h2>
+        <div class="options-row">
+            <div class="option" onclick="selectFeature('hairColor','Black'); goTo('eyeColor')">
+                <img src="black.jpg"><div>Black</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Dark Brown'); goTo('eyeColor')">
+                <img src="dark bro.png"><div>Dark Brown</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Medium Brown'); goTo('eyeColor')">
+                <img src="med pro.png"><div>Medium Brown</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Light Brown'); goTo('eyeColor')">
+                <img src="light bro.png"><div>Light Brown</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Blonde'); goTo('eyeColor')">
+                <img src="blonde.png"><div>Blonde</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Light Blonde'); goTo('eyeColor')">
+                <img src="light blonde.png"><div>Light Blonde</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Red'); goTo('eyeColor')">
+                <img src="red.png"><div>Red</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','Grey'); goTo('eyeColor')">
+                <img src="grey.png"><div>Grey</div>
+            </div>
+            <div class="option" onclick="selectFeature('hairColor','White'); goTo('eyeColor')">
+                <img src="white.png"><div>White</div>
+            </div>
+        </div>
+        <button class="btn" onclick="goTo('underTone')">Return</button>
+    </div>
+
+    <!-- Eyes -->
+    <div id="eyeColor" class="screen">
+        <h2>Eyes Color :</h2>
+        <div class="options-row">
+            <div class="option" onclick="selectFeature('eyeColor','Brown'); goTo('final')">
+                <img src="bro.png"><div>Brown</div>
+            </div>
+            <div class="option" onclick="selectFeature('eyeColor','Dark Brown'); goTo('final')">
+                <img src="dark bro.png"><div>Dark Brown</div>
+            </div>
+            <div class="option" onclick="selectFeature('eyeColor','Hazel'); goTo('final')">
+                <img src="hazel.png"><div>Hazel</div>
+            </div>
+            <div class="option" onclick="selectFeature('eyeColor','Green'); goTo('final')">
+                <img src="green.png"><div>Green</div>
+            </div>
+            <div class="option" onclick="selectFeature('eyeColor','Blue'); goTo('final')">
+                <img src="blue.png"><div>Blue</div>
+            </div>
+            <div class="option" onclick="selectFeature('eyeColor','Grey'); goTo('final')">
+                <img src="grey.png"><div>Grey</div>
+            </div>
+            <div class="option" onclick="selectFeature('eyeColor','Light Brown'); goTo('final')">
+                <img src="light bro.png"><div>Light Brown</div>
+            </div>
+        </div>
+        <button class="btn" onclick="goTo('hairColor')">Return</button>
+    </div>
+
+    <!-- Final -->
+    <div id="final" class="screen">
+        <h2>Final Style Prediction 💗</h2>
+
+        <p id="loadingText" class="amiri-text" style="display:none; font-size:50px;">
+            loading...
+        </p>
+        <p id="errorText" class="error-text" style="display:none;"></p>
+
+        <img id="finalImage"
+            src="everyday_1.jpg"
+             class="final-image"
+            onerror="this.src='everyday_1.jpg';">
+
+        <!-- النص الجديد يظهر هنا -->
+        <p id="outfitText" class="amiri-text"></p>
+
+        <button class="btn" onclick="goTo('eyeColor')">Return</button>
+    </div>
+
+    <script>
+        const selections = {};
+
+        function goTo(page) {
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+            document.getElementById(page).classList.add("active");
+
+            document.body.className = "";
+
+            if (page === "start") document.body.classList.add("bg-start");
+            if (page === "skinTone") document.body.classList.add("bg-skin");
+            if (page === "underTone") document.body.classList.add("bg-under");
+            if (page === "hairColor") document.body.classList.add("bg-hair");
+            if (page === "eyeColor") document.body.classList.add("bg-eye");
+            if (page === "final") document.body.classList.add("bg-final");
+            if (page === "bodyProportion") document.body.classList.add("bg-body");
+            if (page === "season") document.body.classList.add("bg-season");
+            if (page === "torsoLength") document.body.classList.add("bg-torso");
+
+            document.querySelector(".slideshow").style.display =
+                (page === "start") ? "block" : "none";
+
+            if (page === "final") {
+                getPrediction();
+            }
+        }
+
+        function selectFeature(key, value) {
+            selections[key] = value;
+        }
+
+        function getPrediction() {
+            const skinTone = selections.skinTone || "—";
+            const underTone = selections.underTone || "—";
+            const hairColor = selections.hairColor || "—";
+            const eyeColor = selections.eyeColor || "—";
+            const torso = selections.torso || "Balanced";
+            const proportion = selections.proportion || "Rectangle";
+            const season = (selections.season || "Winter").trim();
+
+            document.getElementById("loadingText").style.display = "none";
+            const errorText = document.getElementById("errorText");
+            if (errorText) errorText.style.display = "none";
+
+            const STYLE_RECOMMENDATIONS = {
+                "balanced_hourglass": {
+                    outfit: "Defined Waist",
+                    modelType: "hourglass"
+                },
+                "long_hourglass": {
+                    outfit: "Defined Waist",
+                    modelType: "hourglass"
+                },
+                "short_hourglass": {
+                    outfit: "Defined Waist",
+                    modelType: "hourglass"
+                },
+                "short_trapezoid": {
+                    outfit: "Defined Waist",
+                    modelType: "trapezoid"
+                },
+                "balanced_trapezoid": {
+                    outfit: "Defined Waist",
+                    modelType: "trapezoid"
+                },
+                "long_trapezoid": {
+                    outfit: "Defined Waist",
+                    modelType: "trapezoid"
+                },
+                "short_inverted triangle": {
+                    outfit: "A-Line Bottoms",
+                    modelType: "inverted_triangle"
+                },
+                "balanced_inverted triangle": {
+                    outfit: "A-Line Bottoms",
+                    modelType: "inverted_triangle"
+                },
+                "long_inverted triangle": {
+                    outfit: "A-Line Bottoms",
+                    modelType: "inverted_triangle"
+                },
+                "balanced_triangle": {
+                    outfit: "A-Line Bottoms",
+                    modelType: "triangle"
+                },
+                "long_triangle": {
+                    outfit: "A-Line Bottoms",
+                    modelType: "triangle"
+                },
+                "short_triangle": {
+                    outfit: "Emphasize Top",
+                    modelType: "triangle"
+                },
+                "balanced_apple": {
+                    outfit: "Emphasize Top",
+                    modelType: "apple"
+                },
+                "short_apple": {
+                    outfit: "Emphasize Top",
+                    modelType: "apple"
+                },
+                "long_apple": {
+                    outfit: "Emphasize Top",
+                    modelType: "apple"
+                }
+            };
+
+            // أسماء الصور لكل موديل (3 صور لكل موديل)
+            const MODEL_IMAGES = {
+                "hourglass": ["cool_1.jpg", "cool_2.jpg", "cool_3.jpg"],
+                "triangle": ["everyday_1.jpg", "everyday_2.jpg", "everyday_3.jpg"],
+                "inverted_triangle": ["cool_1.jpg", "cool_2.jpg", "cool_3.jpg"],
+                "apple": ["warm_1.jpg", "warm_2.jpg", "warm_3.jpg"],
+                "trapezoid": ["neutral_1.jpg", "neutral_2.jpg", "neutral_3.jpg"],
+                "rectangle": ["everyday_1.jpg", "everyday_2.jpg", "everyday_3.jpg"],
+                "oval": ["warm_1.jpg", "warm_2.jpg", "warm_3.jpg"]
+            };
+
+            // 3 توصيات نصية مختلفة لكل موديل
+            const MODEL_RECOMMENDATIONS = {
+                "hourglass": {
+                    winter: [
+                        "Wear structured jackets or belted coats with wide-leg trousers to highlight your curves.",
+                        "Layer tailored blazers with wool skirts and straight-cut pants for an elegant silhouette.",
+                        "Choose fitted turtlenecks with high-waisted wide-leg pants to accentuate your waist."
+                    ],
+                    summer: [
+                        "Opt for flowy tops with defined waistlines and linen pants for a breezy look.",
+                        "Choose wrap dresses or high-waisted shorts to show off your balanced proportions.",
+                        "Wear belted sundresses with sandals to emphasize your natural curves."
+                    ],
+                    pants: ["Wide-Leg Trousers", "Straight-Cut Pants", "High-Waisted Pants"]
+                },
+                "triangle": {
+                    winter: [
+                        "Add volume to lower body with A-line skirts paired with slim-fit pants.",
+                        "Balance proportions with voluminous bottoms and wear bootcut jeans.",
+                        "Layer with statement scarves and puffed sleeves, wear slim-fit pants."
+                    ],
+                    summer: [
+                        "Lightweight A-line dresses are perfect, opt for culottes or palazzo pants.",
+                        "Flowy maxi skirts enhance your silhouette, choose relaxed-fit pants.",
+                        "Bold prints and ruffles draw attention upward, choose dark-colored pants."
+                    ],
+                    pants: ["Culottes or Palazzo Pants", "Bootcut Jeans / Relaxed-Fit", "Slim-Fit Pants"]
+                },
+                "inverted_triangle": {
+                    winter: [
+                        "Wear flared pants with cozy knits, add a belt to define waist.",
+                        "Choose V-neck sweaters with wide-leg trousers to balance broad shoulders.",
+                        "Layer with long cardigans and A-line skirts for a proportioned look."
+                    ],
+                    summer: [
+                        "Try pleated skirts with tank tops, choose flowy wide-leg pants.",
+                        "Wear off-shoulder tops with palazzo pants to soften your upper body.",
+                        "Opt for wrap dresses with wedges to create a balanced silhouette."
+                    ],
+                    pants: ["Flared Pants", "Wide-Leg Trousers", "Palazzo Pants"]
+                },
+                "apple": {
+                    winter: [
+                        "Choose V-neck sweaters and draped blouses, pair with dark straight pants.",
+                        "Wear textured tops with dark bottoms, choose ankle-length pants.",
+                        "Layer with long blazers and empire waist tops, pair with slim pants."
+                    ],
+                    summer: [
+                        "Off-shoulder tops highlight your shoulders, wear high-waisted pants.",
+                        "Cropped tops with high-waisted pants work well, opt for linen blends.",
+                        "Choose flowy tunics with capri pants for a comfortable yet stylish look."
+                    ],
+                    pants: ["High-Waisted Pants", "Ankle-Length Pants", "Slim Straight Pants"]
+                },
+                "trapezoid": {
+                    winter: [
+                        "Pair with wide-leg trousers and fitted sweaters to balance proportions.",
+                        "Wear structured blazers with tapered pants for a polished look.",
+                        "Choose belted coats with straight-leg pants to define your waist."
+                    ],
+                    summer: [
+                        "Go for A-line skirts and crop tops, wear tapered pants.",
+                        "Opt for wrap tops with midi skirts for a flattering silhouette.",
+                        "Wear peplum tops with slim pants to accentuate your waist."
+                    ],
+                    pants: ["Tapered Pants", "Wide-Leg Trousers", "Straight-Leg Pants"]
+                }
+            };
+
+            const key = `${torso.toLowerCase()}_${proportion.toLowerCase()}`;
+            const rec = STYLE_RECOMMENDATIONS[key] || {
+                outfit: "Classic Balanced Look",
+                modelType: "hourglass"
+            };
+
+            // اختيار صورة عشوائية من الموديل المناسب
+            const modelImages = MODEL_IMAGES[rec.modelType] || MODEL_IMAGES["hourglass"];
+            const randomIndex = Math.floor(Math.random() * modelImages.length);
+            const selectedImage = modelImages[randomIndex];
+
+            // اختيار التوصية النصية المطابقة لنفس الصورة العشوائية
+            const modelRecs = MODEL_RECOMMENDATIONS[rec.modelType] || MODEL_RECOMMENDATIONS["hourglass"];
+            const seasonKey = season === "Winter" ? "winter" : "summer";
+            const selectedText = modelRecs[seasonKey][randomIndex];
+            const selectedPants = modelRecs.pants[randomIndex];
+
+            let palette = "Balanced Neutral Tones";
+            if (underTone === "Warm") {
+                palette = "Warm Caramel, Olive, Terracotta";
+            } else if (underTone === "Cool") {
+                palette = "Navy, Silver, Dusty Rose";
+            } else if (underTone === "Neutral") {
+                palette = "Muted Beige, Grey, Sage";
+            }
+
+            const detailsText = `
+                <p><strong>Skin Tone:</strong> <span class="blue-text">${skinTone}</span></p>
+                <p><strong>UnderTone:</strong> <span class="blue-text">${underTone}</span></p>
+                <p><strong>Hair Color:</strong> <span class="blue-text">${hairColor}</span></p>
+                <p><strong>Eye Color:</strong> <span class="blue-text">${eyeColor}</span></p>
+                <p><strong>Torso Length:</strong> <span class="blue-text">${torso}</span></p>
+                <p><strong>Body Proportion:</strong> <span class="blue-text">${proportion}</span></p>
+                <p><strong>Season:</strong> <span class="blue-text">${season}</span></p>
+                <p><strong>Color Palette:</strong> <span class="blue-text">${palette}</span></p>
+            `;
+
+            const bodyShapeSummary = `${torso} Torso, ${proportion}`;
+            const recommendationText = `
+                <p><strong>For your body shape (${bodyShapeSummary}):</strong> ${rec.outfit}.</p>
+                <p><strong>In ${season}:</strong> ${selectedText}</p>
+                <p><strong>Recommended Pants:</strong> ${selectedPants}</p>
+            `;
+
+            document.getElementById("outfitText").innerHTML = detailsText + recommendationText;
+            
+            // تحديث الصورة بشكل عشوائي
+            const img = document.getElementById("finalImage");
+            img.src = selectedImage;
+            img.style.display = "block";
+        }
+    </script>
+</body>
+</html>
